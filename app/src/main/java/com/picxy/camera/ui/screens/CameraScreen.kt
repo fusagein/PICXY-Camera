@@ -589,7 +589,7 @@ fun CameraScreen(
                 FocusReticleOverlay(point = focusPoint)
 
                 // Shutter flash animation
-                AnimatedVisibility(visible = shutterFlash, enter = fadeIn(tween(30)), exit = fadeOut(tween(110))) {
+                androidx.compose.animation.AnimatedVisibility(visible = shutterFlash, enter = fadeIn(tween(30)), exit = fadeOut(tween(110))) {
                     Box(modifier = Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.65f)))
                 }
 
@@ -604,7 +604,7 @@ fun CameraScreen(
                 }
 
                 // Subtle Saved Toast inside viewfinder top
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = toastMsg != null,
                     enter = fadeIn(),
                     exit = fadeOut(),
