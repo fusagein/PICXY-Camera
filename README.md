@@ -1,2 +1,10 @@
-# PICXY-Camera
-PICXY Camera — 100% Native Minimalist Android CameraX App (PICXY Suite · Media)
+# PICXY Camera
+
+Part of the **PICXY Suite** (`Media`) — a 100% native minimalist Android camera built with **Kotlin**, **Jetpack Compose**, and **AndroidX CameraX**.
+
+## Features
+- Pure OLED Black & White minimalist UI + **Inter** typography (`tnum`) + 100% official **Tabler Icons**
+- **AndroidX CameraX (`1.4.0`)**: High-resolution JPEG Photo Capture (`DCIM/PICXY`) & HD/FHD/4K Video Capture (`Movies/PICXY`) with Pause/Resume
+- **Pro Optics Controls**: Pinch-to-Zoom & Zoom Presets, Tap-to-Focus animated reticle, real Exposure Compensation (`EV`) slider, Flash (`Auto/On/Off`) & Video Torch, Front/Back Lens Switch
+- **Composition Guides**: `3×3` Rule of Thirds, Golden Ratio, Crosshair, Aspect Ratios (`4:3`, `16:9`, `1:1`), Self-Timer (`3s / 10s`), and **Live Accelerometer Horizon Level**
+- Instant Captured Media Preview + Share & Complete Settings Control Center
