@@ -362,7 +362,9 @@ fun CameraScreen(
         videoElapsedSec = 0L
         isVideoPaused = false
         val pending = vidCap.output.prepareRecording(context, outputOptions).apply {
-            if (hasMicPerm) withAudioEnabled()
+            if (hasMicPerm && ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                withAudioEnabled()
+            }
         }
         activeRecording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
             if (event is VideoRecordEvent.Finalize) {
