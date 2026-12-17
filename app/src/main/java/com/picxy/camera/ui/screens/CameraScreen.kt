@@ -140,6 +140,7 @@ fun CameraScreen(
     var captureMode by remember { mutableStateOf(CaptureMode.PHOTO) }
     var useFrontCamera by remember { mutableStateOf(false) }
     var torchOn by remember { mutableStateOf(false) }
+    var hasFlashUnit by remember { mutableStateOf(true) }
 
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -237,7 +238,7 @@ fun CameraScreen(
                         it.surfaceProvider = previewView.surfaceProvider
                     }
 
-                    val flashMode = when (settings.flashOption) {
+                    val flashMode = when (if (hasFlashUnit) settings.flashOption else FlashOption.OFF) {
                         FlashOption.AUTO -> ImageCapture.FLASH_MODE_AUTO
                         FlashOption.ON -> ImageCapture.FLASH_MODE_ON
                         FlashOption.OFF -> ImageCapture.FLASH_MODE_OFF
@@ -271,6 +272,10 @@ fun CameraScreen(
                     imageCapture = imgCap
                     videoCapture = vidCap
                     torchOn = false
+                    hasFlashUnit = camera.cameraInfo.hasFlashUnit
+                    if (!hasFlashUnit) {
+                        imageCapture?.flashMode = ImageCapture.FLASH_MODE_OFF
+                    }
 
                     val z = camera.cameraInfo.zoomState.value
                     minZoom = z?.minZoomRatio ?: 1f
@@ -288,13 +293,14 @@ fun CameraScreen(
         )
     }
 
-    // Update flash mode live without rebinding camera
-    LaunchedEffect(settings.flashOption, imageCapture) {
-        imageCapture?.flashMode = when (settings.flashOption) {
+    // Update flash mode live without rebinding camera (no-flash hardware ⇒ always OFF)
+    LaunchedEffect(settings.flashOption, imageCapture, hasFlashUnit) {
+        imageCapture?.flashMode = when (if (hasFlashUnit) settings.flashOption else FlashOption.OFF) {
             FlashOption.AUTO -> ImageCapture.FLASH_MODE_AUTO
             FlashOption.ON -> ImageCapture.FLASH_MODE_ON
             FlashOption.OFF -> ImageCapture.FLASH_MODE_OFF
         }
+        if (!hasFlashUnit) torchOn = false
     }
 
     fun executePhotoCapture() {
@@ -466,26 +472,28 @@ fun CameraScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Flash / Torch button
-            CamIconButton(
-                onClick = {
-                    if (captureMode == CaptureMode.VIDEO) {
-                        torchOn = !torchOn
-                        boundCamera?.cameraControl?.enableTorch(torchOn)
-                    } else {
-                        val nextIdx = (settings.flashOption.ordinal + 1) % FlashOption.entries.size
-                        onUpdateSettings(settings.copy(flashOption = FlashOption.entries[nextIdx]))
-                    }
-                },
-                filled = (captureMode == CaptureMode.VIDEO && torchOn) ||
-                    (captureMode == CaptureMode.PHOTO && settings.flashOption == FlashOption.ON),
-                size = 38.dp
-            ) { tint ->
-                TablerIcon(
-                    resId = if (captureMode == CaptureMode.PHOTO && settings.flashOption == FlashOption.OFF) R.drawable.ic_tabler_bolt_off else R.drawable.ic_tabler_bolt,
-                    tint = tint,
-                    size = 18.dp
-                )
+            // Flash / Torch button — hidden entirely on devices without a flash unit
+            if (hasFlashUnit) {
+                CamIconButton(
+                    onClick = {
+                        if (captureMode == CaptureMode.VIDEO) {
+                            torchOn = !torchOn
+                            boundCamera?.cameraControl?.enableTorch(torchOn)
+                        } else {
+                            val nextIdx = (settings.flashOption.ordinal + 1) % FlashOption.entries.size
+                            onUpdateSettings(settings.copy(flashOption = FlashOption.entries[nextIdx]))
+                        }
+                    },
+                    filled = (captureMode == CaptureMode.VIDEO && torchOn) ||
+                        (captureMode == CaptureMode.PHOTO && settings.flashOption == FlashOption.ON),
+                    size = 38.dp
+                ) { tint ->
+                    TablerIcon(
+                        resId = if (captureMode == CaptureMode.PHOTO && settings.flashOption == FlashOption.OFF) R.drawable.ic_tabler_bolt_off else R.drawable.ic_tabler_bolt,
+                        tint = tint,
+                        size = 18.dp
+                    )
+                }
             }
 
             // Timer Cycle Pill (Photo mode) or Live Video Recording Clock

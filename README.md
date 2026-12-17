@@ -8,6 +8,7 @@ Part of the **PICXY Suite** (`Media`) — a 100% native minimalist Android camer
 - **Pro Optics Controls**: Pinch-to-Zoom & Zoom Presets, Tap-to-Focus animated reticle, real Exposure Compensation (`EV`) slider, Flash (`Auto/On/Off`) & Video Torch, Front/Back Lens Switch
 - **Composition Guides**: `3×3` Rule of Thirds, Golden Ratio, Crosshair, Aspect Ratios (`4:3`, `16:9`, `1:1`), Self-Timer (`3s / 10s`), and **Live Accelerometer Horizon Level**
 - Instant Captured Media Preview + Share & Complete Settings Control Center
+- **Flash-aware controls** — flash UI auto-hides on no-flash hardware
 
 ---
 
@@ -22,3 +23,16 @@ Part of the **PICXY Suite** (`Media`) — a 100% native minimalist Android camer
 | Primary White | `#F4F4F0` |
 | Secondary White | `#EDEDE8` |
 | Soft White | `#E3E3DC` |
+
+## 🏗 Architecture
+CameraX preview/capture pipeline with a Compose control surface; sensor math isolated in `util/CameraMath.kt`.
+
+## 🔐 Permissions
+- `android.permission.CAMERA`
+- `android.permission.RECORD_AUDIO`
+
+All permissions are requested at runtime with an explanation; nothing is uploaded — every operation is local to the device.
+
+## ✅ Testing
+- `./gradlew testDebugUnitTest` — zoom/exposure math — pure JVM, no device needed.
+- CI on every push: debug + release assemble, `bundleRelease`, non-blocking osv-scanner dependency report, and SHA-256 checksums published with the GitHub release.
