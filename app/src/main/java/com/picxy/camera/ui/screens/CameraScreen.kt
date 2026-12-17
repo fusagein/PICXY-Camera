@@ -272,7 +272,7 @@ fun CameraScreen(
                     imageCapture = imgCap
                     videoCapture = vidCap
                     torchOn = false
-                    hasFlashUnit = camera.cameraInfo.hasFlashUnit
+                    hasFlashUnit = camera.cameraInfo.hasFlashUnit()
                     if (!hasFlashUnit) {
                         imageCapture?.flashMode = ImageCapture.FLASH_MODE_OFF
                     }
