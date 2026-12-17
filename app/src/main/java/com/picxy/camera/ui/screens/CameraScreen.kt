@@ -87,6 +87,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import com.picxy.camera.R
 import com.picxy.camera.data.AspectMode
 import com.picxy.camera.data.CameraSettings
@@ -402,9 +408,15 @@ fun CameraScreen(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
+        val glassBackdrop = rememberLayerBackdrop {
+            drawRect(PicxyColors.PureBlack)
+            drawContent()
+        }
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .layerBackdrop(glassBackdrop)
             .background(PicxyColors.PureBlack)
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -717,10 +729,23 @@ fun CameraScreen(
             }
         }
 
+    }
         // Bottom Shutter Row: Last Media Thumbnail | Shutter Button | Lens Switch (or Video Pause)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .drawBackdrop(
+                    backdrop = glassBackdrop,
+                    shape = { RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp) },
+                    effects = {
+                        vibrancy()
+                        blur(6f.dp.toPx())
+                        lens(14f.dp.toPx(), 28f.dp.toPx())
+                    },
+                    onDrawSurface = { drawRect(PicxyColors.PureBlack.copy(alpha = 0.5f)) }
+                )
                 .padding(horizontal = 32.dp)
                 .padding(bottom = 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
